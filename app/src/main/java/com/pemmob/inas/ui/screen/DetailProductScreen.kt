@@ -1,6 +1,5 @@
 package com.pemmob.inas.ui.screen
 
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -11,25 +10,44 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil.compose.AsyncImage
 import com.pemmob.inas.R
-import com.pemmob.inas.data.dummy.DummyData
-import com.pemmob.inas.data.dummy.Product
+import com.pemmob.inas.data.model.Product
+import com.pemmob.inas.viewmodel.ProductUiState
+import com.pemmob.inas.viewmodel.ProductViewModel
 
 @Composable
 fun DetailProductScreen(
     productId: Int,
+    viewModel: ProductViewModel,
     onNavigateBack: () -> Unit
 ) {
-    val product = DummyData.products.find { it.id == productId }
-    var quantity by remember { mutableStateOf(1) }
+    val uiState by viewModel.uiState.collectAsState()
 
-    StatelessDetailProduct(
-        product = product,
-        quantity = quantity,
-        onIncreaseQuantity = { if (product != null && quantity < product.stok) quantity++ },
-        onDecreaseQuantity = { if (quantity > 1) quantity-- },
-        onNavigateBack = onNavigateBack
-    )
+    when (val state = uiState) {
+        is ProductUiState.Loading -> {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                CircularProgressIndicator()
+            }
+        }
+        is ProductUiState.Error -> {
+            Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                Text(text = state.message, color = MaterialTheme.colorScheme.error)
+            }
+        }
+        is ProductUiState.Success -> {
+            val product = state.products.find { it.id == productId }
+            var quantity by remember { mutableStateOf(1) }
+
+            StatelessDetailProduct(
+                product = product,
+                quantity = quantity,
+                onIncreaseQuantity = { if (product != null && quantity < product.stock) quantity++ },
+                onDecreaseQuantity = { if (quantity > 1) quantity-- },
+                onNavigateBack = onNavigateBack
+            )
+        }
+    }
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -73,13 +91,15 @@ fun StatelessDetailProduct(
                     .fillMaxSize()
                     .padding(paddingValues)
             ) {
-                Image(
-                    painter = painterResource(id = R.mipmap.ic_launcher_foreground), // Menggunakan icon app
+                AsyncImage(
+                    model = "https://pemmob-if.web.app/images/${product.img}",
                     contentDescription = product.name,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(300.dp)
+                        .height(300.dp),
+                    placeholder = painterResource(id = R.mipmap.ic_launcher_foreground),
+                    error = painterResource(id = R.mipmap.ic_launcher_foreground)
                 )
 
                 Column(modifier = Modifier.padding(16.dp)) {
@@ -90,14 +110,14 @@ fun StatelessDetailProduct(
                     )
                     Spacer(modifier = Modifier.height(8.dp))
                     Text(
-                        text = product.price,
+                        text = "Rp ${product.price.toInt()}",
                         style = MaterialTheme.typography.titleLarge,
                         color = MaterialTheme.colorScheme.primary,
                         fontWeight = FontWeight.SemiBold
                     )
                     Spacer(modifier = Modifier.height(16.dp))
                     Text(
-                        text = "Stok: ${product.stok}",
+                        text = "Stok: ${product.stock}",
                         style = MaterialTheme.typography.bodyMedium
                     )
                     
@@ -137,7 +157,7 @@ fun StatelessDetailProduct(
                             
                             Button(
                                 onClick = onIncreaseQuantity,
-                                enabled = quantity < product.stok,
+                                enabled = quantity < product.stock,
                                 shape = MaterialTheme.shapes.small,
                                 contentPadding = PaddingValues(0.dp),
                                 modifier = Modifier.size(40.dp)

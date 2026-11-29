@@ -19,8 +19,3 @@ Pertemuan 3
 
 Pertemuan 4
 https://github.com/user-attachments/assets/4ea20555-bdd2-4f0f-a522-9086a421e313
-
-
-
-
-

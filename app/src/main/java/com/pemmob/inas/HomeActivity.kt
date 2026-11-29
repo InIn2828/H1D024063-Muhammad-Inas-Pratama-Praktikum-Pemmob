@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -17,6 +18,7 @@ import com.pemmob.inas.ui.screen.DaftarProdukScreen
 import com.pemmob.inas.ui.screen.DetailProductScreen
 import com.pemmob.inas.ui.screen.HubungiKamiScreen
 import com.pemmob.inas.ui.theme.JualanTheme
+import com.pemmob.inas.viewmodel.ProductViewModel
 
 class HomeActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -29,9 +31,12 @@ class HomeActivity : ComponentActivity() {
                     color = MaterialTheme.colorScheme.background
                 ) {
                     val navController = rememberNavController()
+                    val productViewModel: ProductViewModel = viewModel()
+                    
                     NavHost(navController = navController, startDestination = "daftar_produk") {
                         composable("daftar_produk") {
                             DaftarProdukScreen(
+                                viewModel = productViewModel,
                                 onNavigateToDetail = { productId ->
                                     navController.navigate("detail/$productId")
                                 },
@@ -47,6 +52,7 @@ class HomeActivity : ComponentActivity() {
                             val productId = backStackEntry.arguments?.getInt("productId") ?: 0
                             DetailProductScreen(
                                 productId = productId,
+                                viewModel = productViewModel,
                                 onNavigateBack = { navController.popBackStack() }
                             )
                         }
