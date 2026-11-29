@@ -20,3 +20,15 @@
 ## Pertemuan 4
 
 https://github.com/user-attachments/assets/4ea20555-bdd2-4f0f-a522-9086a421e313
+
+## Pertemuan 5 - Intergrasi Api
+
+<img width="228" height="544" alt="image" src="https://github.com/user-attachments/assets/47421c75-7152-4f8a-98a3-57c46e2928a7" />
+
+<img width="214" height="537" alt="image" src="https://github.com/user-attachments/assets/0a2ce407-792b-4c70-ad36-57019c3e58dd" />
+
+<img width="219" height="532" alt="image" src="https://github.com/user-attachments/assets/15c120e2-01b9-4863-8c6b-59a00bd8a588" />
+
+
+
+
